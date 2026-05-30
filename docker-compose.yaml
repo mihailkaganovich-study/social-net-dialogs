@@ -1,0 +1,52 @@
+services:
+  postgres-dialogs:
+    image: postgres:15-alpine
+    container_name: dialogs_postgres
+    environment:
+      POSTGRES_USER: dialogs_user
+      POSTGRES_PASSWORD: dialogs_password
+      POSTGRES_DB: dialogs_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - dialogs_postgres_data:/var/lib/postgresql/data
+      - ./dialog_tables.sql:/docker-entrypoint-initdb.d/dialog_tables.sql
+    networks:
+      - dialogs_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dialogs_user -d dialogs_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  dialogs-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dialogs_app
+    depends_on:
+      postgres-dialogs:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-dialogs:5432/dialogs_db
+      SPRING_DATASOURCE_USERNAME: dialogs_user
+      SPRING_DATASOURCE_PASSWORD: dialogs_password
+      SERVER_PORT: 8083
+    ports:
+      - "8083:8083"
+    networks:
+      - dialogs_network
+      - study_network
+    restart: unless-stopped
+
+volumes:
+  dialogs_postgres_data:
+    name: dialogs_postgres_data
+
+networks:
+  dialogs_network:
+    driver: bridge
+  study_network:
+    name: study_network
+    external: true

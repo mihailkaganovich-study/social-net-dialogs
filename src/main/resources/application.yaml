@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: social-net-dialogs
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/dialogs_db}
+    username: ${SPRING_DATASOURCE_USERNAME:dialogs_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:dialogs_password}
+    driver-class-name: org.postgresql.Driver
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8083}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{requestId:-}]"
