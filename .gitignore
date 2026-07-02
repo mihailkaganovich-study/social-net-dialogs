@@ -2,3 +2,7 @@ target/
 .idea/
 *.iml
 .env
+AGENTS.md
+.cusror/
+/.cursor
+.dockerignore

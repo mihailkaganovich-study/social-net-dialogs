@@ -92,7 +92,7 @@ public class DialogRepository {
     }
 
     @Transactional
-    public void markMessagesAsRead(UUID dialogId, UUID userId) {
+    public int markMessagesAsRead(UUID dialogId, UUID userId) {
         String sql = """
             UPDATE dialog_messages
             SET read_at = ?
@@ -101,7 +101,7 @@ public class DialogRepository {
             AND read_at IS NULL
             """;
 
-        jdbcTemplate.update(sql, Timestamp.from(Instant.now()), dialogId, userId);
+        return jdbcTemplate.update(sql, Timestamp.from(Instant.now()), dialogId, userId);
     }
 
     private static class DialogMessageRowMapper implements RowMapper<DialogMessage> {
